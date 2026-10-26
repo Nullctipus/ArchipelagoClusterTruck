@@ -79,13 +79,17 @@ public class SaveData
     {
         Plugin.Assert(ArchipelagoManager.Session != null, "ArchipelagoManager.Session != null");
 
-        Plugin.Assert(ArchipelagoManager.SlotData.ContainsKey("base_id"), "ArchipelagoManager.SlotData.ContainsKey('base_id')");
+        Plugin.Assert(ArchipelagoManager.SlotData.ContainsKey("base_id"),
+            "ArchipelagoManager.SlotData.ContainsKey('base_id')");
         BaseID = Convert.ToInt64(ArchipelagoManager.SlotData["base_id"]);
-        Plugin.Assert(ArchipelagoManager.SlotData.ContainsKey("goal_requirement"), "ArchipelagoManager.SlotData.ContainsKey('goal_requirement')");
+        Plugin.Assert(ArchipelagoManager.SlotData.ContainsKey("goal_requirement"),
+            "ArchipelagoManager.SlotData.ContainsKey('goal_requirement')");
         GoalRequirement = Convert.ToInt32(ArchipelagoManager.SlotData["goal_requirement"]);
-        Plugin.Assert(ArchipelagoManager.SlotData.ContainsKey("point_multiplier"), "ArchipelagoManager.SlotData.ContainsKey('point_multiplier')");
+        Plugin.Assert(ArchipelagoManager.SlotData.ContainsKey("point_multiplier"),
+            "ArchipelagoManager.SlotData.ContainsKey('point_multiplier')");
         PointMultiplier = Convert.ToInt32(ArchipelagoManager.SlotData["point_multiplier"]);
-        Plugin.Assert(ArchipelagoManager.SlotData.ContainsKey("deathlink_amnesty"), "ArchipelagoManager.SlotData.ContainsKey('deathlink_amnesty')");
+        Plugin.Assert(ArchipelagoManager.SlotData.ContainsKey("deathlink_amnesty"),
+            "ArchipelagoManager.SlotData.ContainsKey('deathlink_amnesty')");
         DeathsForDeathlink = Convert.ToInt32(ArchipelagoManager.SlotData["deathlink_amnesty"]);
 
         var startString = ArchipelagoManager.SlotData["start"].ToString();
@@ -103,6 +107,7 @@ public class SaveData
         {
             ReceiveItem(item);
         }
+
         // In case we somehow missed anything
         foreach (var item in ArchipelagoManager.Session.Items.AllItemsReceived)
             ReceiveItem(item);
@@ -135,58 +140,67 @@ public class SaveData
                         AvailableLevels.Add(Goal);
                     break;
                 case <= AbilityEnd:
-                    {
-                        var ability = (info.Abilities)(id - LevelCount);
-                        CheckedAbilities.Add(ability);
-                        break;
-                    }
+                {
+                    var ability = (info.Abilities)(id - LevelCount);
+                    CheckedAbilities.Add(ability);
+                    break;
+                }
                 case <= FillerEnd:
-                    break;  //Filler
+                    break; //Filler
                 default:
-                    Plugin.Logger.LogError($"Unknown location: {id} - {ArchipelagoManager.Session.Locations.GetLocationNameFromId(id)}");
+                    Plugin.Logger.LogError(
+                        $"Unknown location: {id} - {ArchipelagoManager.Session.Locations.GetLocationNameFromId(id)}");
                     break;
             }
         }
+
         ArchipelagoManager.Session.DataStorage[Scope.Slot, "points"].Initialize(0);
         var lpoints = ArchipelagoManager.Session.DataStorage[Scope.Slot, "points"].To<long>();
         if (lpoints > int.MaxValue)
             lpoints = int.MaxValue;
         var points = (int)lpoints;
 
+        //Point multiplier needs to be set to zero before adding points multiply the saved amount
+        var pointMultiplier = PointMultiplier;
+        PointMultiplier = 1;
         pointsHandler.AddPoints(points - pointsHandler.Points);
+        PointMultiplier = pointMultiplier;
 
 
         ArchipelagoManager.Session.Locations.ScoutLocationsAsync((itemInfo) =>
-        {
-            Dictionary<info.Abilities, int> abilityAssertion = new();
-            foreach (var abilityObj in Enum.GetValues(typeof(info.Abilities)))
             {
-                Plugin.Assert(abilityObj is info.Abilities, "abilityObj is info.Abilities");
-                var ability = (info.Abilities)(int)abilityObj;
-                abilityAssertion.Add(ability, 0);
-            }
-            foreach (var kvp in itemInfo)
-            {
-                var abilityId = (int)(kvp.Key - BaseID - LevelCount);
-                var ability = (info.Abilities)abilityId;
-                Plugin.Assert(Enum.IsDefined(typeof(info.Abilities), ability), $"{ability} not defined in info.Abilities");
-                abilityAssertion[ability]++;
-                var color = kvp.Value.Flags switch
+                Dictionary<info.Abilities, int> abilityAssertion = new();
+                foreach (var abilityObj in Enum.GetValues(typeof(info.Abilities)))
                 {
-                    ItemFlags.Advancement => Configuration.Instance.ProgressionColor.Value,
-                    ItemFlags.Trap => Configuration.Instance.TrapColor.Value,
-                    ItemFlags.NeverExclude => Configuration.Instance.UsefulColor.Value,
-                    _ => Configuration.Instance.NormalColor.Value,
-                };
-                var colorString =
-                    $"#{Mathf.RoundToInt(color.r * 255):X2}{Mathf.RoundToInt(color.g * 255):X2}{Mathf.RoundToInt(color.b * 255):X2}";
-                abilityHintsTitle.Add(ability, $"{kvp.Value.Player}");
-                abilityHintsDescription.Add(ability, $"<color={colorString}> {kvp.Value.ItemDisplayName}</color>");
-            }
+                    Plugin.Assert(abilityObj is info.Abilities, "abilityObj is info.Abilities");
+                    var ability = (info.Abilities)(int)abilityObj;
+                    abilityAssertion.Add(ability, 0);
+                }
 
-            foreach (var kvp in abilityAssertion)
-                Plugin.Assert(kvp.Value == 1, $"{kvp.Key} was not seen");
-        }, HintCreationPolicy.CreateAndAnnounceOnce, Enumerable.Range(LevelCount, AbilityEnd - 104).Select(x => BaseID + x).ToArray());
+                foreach (var kvp in itemInfo)
+                {
+                    var abilityId = (int)(kvp.Key - BaseID - LevelCount);
+                    var ability = (info.Abilities)abilityId;
+                    Plugin.Assert(Enum.IsDefined(typeof(info.Abilities), ability),
+                        $"{ability} not defined in info.Abilities");
+                    abilityAssertion[ability]++;
+                    var color = kvp.Value.Flags switch
+                    {
+                        ItemFlags.Advancement => Configuration.Instance.ProgressionColor.Value,
+                        ItemFlags.Trap => Configuration.Instance.TrapColor.Value,
+                        ItemFlags.NeverExclude => Configuration.Instance.UsefulColor.Value,
+                        _ => Configuration.Instance.NormalColor.Value,
+                    };
+                    var colorString =
+                        $"#{Mathf.RoundToInt(color.r * 255):X2}{Mathf.RoundToInt(color.g * 255):X2}{Mathf.RoundToInt(color.b * 255):X2}";
+                    abilityHintsTitle.Add(ability, $"{kvp.Value.Player}");
+                    abilityHintsDescription.Add(ability, $"<color={colorString}> {kvp.Value.ItemDisplayName}</color>");
+                }
+
+                foreach (var kvp in abilityAssertion)
+                    Plugin.Assert(kvp.Value == 1, $"{kvp.Key} was not seen");
+            }, HintCreationPolicy.CreateAndAnnounceOnce,
+            Enumerable.Range(LevelCount, AbilityEnd - 104).Select(x => BaseID + x).ToArray());
     }
 
     private void OnDisconnect()
