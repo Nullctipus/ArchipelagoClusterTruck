@@ -13,7 +13,7 @@
 ## If you are playing
 
 1. Download BepInEx.zip from the [releases page](https://github.com/Nullctipus/ArchipelagoClusterTruck/releases)
-2. Extract in your ClusterTruck directory (default is `C:\ProgramFiles (x86)\Steam\SteamApps\Common\ClusterTruck`)
+2. Extract in your ClusterTruck directory without creating a new directory (default is `C:\ProgramFiles (x86)\Steam\SteamApps\Common\ClusterTruck`)
 3. Download and install [.NET Desktop Runtime 10 x64](https://aka.ms/dotnet-core-applaunch?missing_runtime=true&arch=x64&rid=win-x64&os=win10&apphost_version=10.0.16)
 4. Optionally: enable console in `BepInEx/config/BepInEx.cfg` by setting `Logging.Console.Enabled = true`
 5. Start the game.
@@ -28,7 +28,7 @@
 0. THE SNAP VERSION WILL NOT WORK, EITHER USE PROTON OR SWITCH TO NATIVE/FLATPAK
    1. Make sure you have mono and dotnet 10.0 installed
 1. Download BepInEx.zip from the [releases page](https://github.com/Nullctipus/ArchipelagoClusterTruck/releases)
-2. Extract in your ClusterTruck directory (default is `~/.local/share/Steam/steamapps/common/Clustertruck`)
+2. Extract in your ClusterTruck directory without creating a new directory (default is `~/.local/share/Steam/steamapps/common/Clustertruck`)
 3. Delete `BepInEx/Core`
 4. Download [BepInEx_linux_x64_5.4.23.2.zip](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.2)
 5. Extract to game folder
@@ -45,6 +45,7 @@
 2. If you don't get a gui when starting the game:
    1. make sure you didn't extract BepInEx to its own folder
    2. make sure `winhttp.dll` is next to `Clustertruck.exe`
+   3. You shouldn't have a `BepInEx/BepInEx`
 
 ## Inside BepInEx.zip
 
