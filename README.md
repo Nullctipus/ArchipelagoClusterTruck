@@ -1,6 +1,7 @@
 # ClusterTruck Multiworld Setup Guide
 
 ## If you are hosting
+
 1. Download and install [Archipelago](https://github.com/ArchipelagoMW/Archipelago/releases).
 2. Open Archipelago
 3. Download `cluster_truck.apworld` from the [releases page](https://github.com/Nullctipus/ArchipelagoClusterTruck/releases) and click Install APWorld in Archipelago, selecting cluster_truck.apworld when prompted
@@ -10,9 +11,10 @@
 7. Go to [Upload Multidata](https://archipelago.gg/uploads) and start the server.
 
 ## If you are playing
+
 1. Download BepInEx.zip from the [releases page](https://github.com/Nullctipus/ArchipelagoClusterTruck/releases)
 2. Extract in your ClusterTruck directory (default is `C:\ProgramFiles (x86)\Steam\SteamApps\Common\ClusterTruck`)
-3. Download and install [.NET Desktop Runtime 9](https://dotnet.microsoft.com/en-us/download/dotnet/9.0)
+3. Download and install [.NET Desktop Runtime 10 x64](https://aka.ms/dotnet-core-applaunch?missing_runtime=true&arch=x64&rid=win-x64&os=win10&apphost_version=10.0.16)
 4. Optionally: enable console in `BepInEx/config/BepInEx.cfg` by setting `Logging.Console.Enabled = true`
 5. Start the game.
 6. Optionally: press `F1` to edit the mods settings.
@@ -22,8 +24,9 @@
 10. Have Fun
 
 ## Linux
+
 0. THE SNAP VERSION WILL NOT WORK, EITHER USE PROTON OR SWITCH TO NATIVE/FLATPAK
-   1. Make sure you have mono and dotnet 9.0 installed
+   1. Make sure you have mono and dotnet 10.0 installed
 1. Download BepInEx.zip from the [releases page](https://github.com/Nullctipus/ArchipelagoClusterTruck/releases)
 2. Extract in your ClusterTruck directory (default is `~/.local/share/Steam/steamapps/common/Clustertruck`)
 3. Delete `BepInEx/Core`
@@ -33,7 +36,18 @@
 7. Set Launch Options to `./run_bepinex.sh "%command%"`
 8. Continue from step 3 of above list
 
+## FAQ
+
+1. If you fail to connect to the archipelago server:
+   1. make sure you have dotnet 10.0 installed
+   2. make sure to try both `wss://` and `ws://` as the protocol
+   3. if that fails send your `LogOutput.log` from `BepInEx/LogOutput.log`
+2. If you don't get a gui when starting the game:
+   1. make sure you didn't extract BepInEx to its own folder
+   2. make sure `winhttp.dll` is next to `Clustertruck.exe`
+
 ## Inside BepInEx.zip
+
 If you don't want to download the zip you can make it yourself
 
 1. Download the required files:
@@ -43,11 +57,11 @@ If you don't want to download the zip you can make it yourself
    - [BepInEx.ConfigurationManager for BepInEx5](https://github.com/BepInEx/BepInEx.ConfigurationManager/releases/latest)
    - [ArchipelagoClusterTruck.zip](https://github.com/Nullctipus/ArchipelagoClusterTruck/releases)
 2. Extract the files. All paths are relative to ClusterTrucks game directory
-    - extract only `System.Runtime.Serialization.dll` from corelibs zip to `unstripped`
-    - extract only `Bin/net35/Newtonsoft.Json.dll` from Newtonsoft.Json zip to `unstripped`
-    - extract BepInEx5 to the Game Directory
-    - extract BepInEx Configuration Manager to Game Directory
-    - extract ArchipelagoClusterTruck to `BepInEx/plugins`
+   - extract only `System.Runtime.Serialization.dll` from corelibs zip to `unstripped`
+   - extract only `Bin/net35/Newtonsoft.Json.dll` from Newtonsoft.Json zip to `unstripped`
+   - extract BepInEx5 to the Game Directory
+   - extract BepInEx Configuration Manager to Game Directory
+   - extract ArchipelagoClusterTruck to `BepInEx/plugins`
 3. Run game then close
 4. Edits
    - Edit `doorstop_config.ini` to replace `dll_search_path_override = ` with `dll_search_path_override = unstripped`
